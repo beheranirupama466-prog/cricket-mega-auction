@@ -18,7 +18,8 @@ step is required.
 
 ## Publish with GitHub Pages
 
-This repository is configured to publish from the `main` branch root. After
-Pages finishes its first deployment, the game is available at:
+To publish, open the repository's **Settings → Pages**, choose **Deploy from a
+branch**, select `main` and `/(root)`, then save. Once Pages finishes its first
+deployment, the site URL follows this format:
 
-`https://beheranirupama466-prog.github.io/cricket-mega-auction/`
+`https://<owner>.github.io/<repository>/`
