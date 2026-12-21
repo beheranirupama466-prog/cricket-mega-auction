@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e1b">
+<meta name="description" content="Build your dream cricket squad in a head-to-head IPL-style auction.">
+<title>Cricket Mega Auction</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090e1b;
+  --panel: #111a2b;
+  --panel-hi: #17243a;
+  --line: #263650;
+  --text: #f3f6fc;
+  --muted: #94a3b8;
+  --gold: #f5bc50;
+  --gold-hi: #ffda80;
+  --blue: #47a8ff;
+  --orange: #ff885b;
+  --green: #41d69a;
+  --red: #ff687b;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% -20%, #233656 0, transparent 56%),
+    radial-gradient(ellipse at 100% 70%, #251e32 0, transparent 35%),
+    var(--bg);
+  font-size: 15px;
+  line-height: 1.5;
+}
+button, input { font: inherit; }
+button {
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 11px 16px;
+  color: #0c1421;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .16s ease, filter .16s ease, border-color .16s ease;
+}
+button:not(:disabled):hover { filter: brightness(1.08); transform: translateY(-1px); }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+button:disabled { cursor: not-allowed; opacity: .43; }
+input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: var(--text);
+  background: #0b1322;
+}
+.wrap { width: min(100% - 32px, 980px); margin: 0 auto; padding: 28px 0 42px; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 30px; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid #664f2a; border-radius: 12px; color: var(--gold); background: #261e12; font-size: 21px; }
+.live-pill, .eyebrow { color: var(--gold); font-size: 11px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+.live-pill { border: 1px solid #514329; border-radius: 999px; padding: 7px 11px; background: #201b13; }
+.live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+.intro { max-width: 760px; margin: 0 auto 25px; text-align: center; }
+h1 { margin: 8px 0 9px; font-size: clamp(32px, 6vw, 54px); line-height: 1.06; letter-spacing: -.045em; }
+.accent { color: var(--gold); }
+.subtitle { max-width: 570px; margin: 0 auto; color: var(--muted); font-size: 16px; }
+.panel { border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, #141f32, #0f1727 72%); box-shadow: 0 18px 55px #0005; }
+.setup { max-width: 690px; margin: 0 auto; padding: clamp(18px, 4vw, 32px); }
+.setup-head { margin: 0 0 20px; font-size: 18px; }
+.field-label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.name-grid, .mode-grid, .team-grid, .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.input-wrap { min-width: 0; }
+.ai-toggle { display: flex; align-items: center; gap: 10px; margin: 18px 0 22px; color: #d3dced; cursor: pointer; }
+.ai-toggle input { width: 18px; min-height: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.mode { min-height: 122px; padding: 17px; text-align: left; color: var(--text); border-color: var(--line); background: #0c1423; }
+.mode:hover:not(:disabled) { border-color: #9c7435; }
+.mode.mega { border-color: #816433; background: linear-gradient(145deg, #292313, #15191f); }
+.mode-title { display: block; margin-bottom: 4px; color: var(--gold-hi); font-size: 17px; }
+.mode-meta { display: block; color: #d2d7e1; font-size: 13px; font-weight: 700; }
+.mode-note { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 0; }
+.rule-chip, .tag { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; color: var(--muted); background: #0b1321; font-size: 12px; }
+.game-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 14px; }
+.game-heading { margin: 0; font-size: clamp(20px, 4vw, 27px); letter-spacing: -.025em; }
+.lot-pill { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; color: var(--muted); background: #101a2b; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.team-grid { margin-bottom: 14px; }
+.team { min-width: 0; padding: 15px 17px; overflow: hidden; }
+.team.team0 { border-top: 3px solid var(--blue); }
+.team.team1 { border-top: 3px solid var(--orange); }
+.team-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 900; }
+.team0 .team-name { color: var(--blue); }
+.team1 .team-name { color: var(--orange); }
+.team-label { color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+.team-stats { display: flex; justify-content: space-between; gap: 8px; margin-top: 11px; color: var(--muted); font-size: 12px; }
+.team-stats b { color: var(--text); font-size: 14px; }
+.squad { min-height: 18px; margin-top: 7px; overflow-wrap: anywhere; color: #aab8cb; font-size: 11px; }
+.auction { position: relative; overflow: hidden; padding: clamp(18px, 4vw, 32px); text-align: center; }
+.auction:before { position: absolute; top: 0; left: 18%; width: 64%; height: 1px; background: linear-gradient(90deg, transparent, #755c31, transparent); content: ""; }
+.lot-kicker { color: var(--gold); font-size: 11px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+.player-name { margin: 7px 0 11px; font-size: clamp(27px, 6vw, 40px); line-height: 1.12; letter-spacing: -.04em; }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.tag:first-child { color: var(--gold-hi); border-color: #604d2d; background: #221d14; }
+.price { margin: 16px 0 0; color: var(--gold-hi); font-size: clamp(42px, 9vw, 64px); font-weight: 900; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.price-caption { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.bid-state { margin: 13px 0 0; color: #d9e1ef; font-size: 14px; font-weight: 700; }
+.timer-wrap { max-width: 420px; margin: 15px auto 20px; }
+.timer-line { display: flex; justify-content: space-between; margin-bottom: 7px; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.timer-line #tm { color: var(--text); font-size: 12px; }
+.timer-track { height: 6px; overflow: hidden; border-radius: 9px; background: #263247; }
+.timer-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .25s linear; }
+.bids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bid-btn { min-height: 62px; color: #071321; font-size: 14px; }
+.bid-btn.t0 { background: var(--blue); }
+.bid-btn.t1 { background: var(--orange); }
+.bid-btn small { display: block; margin-top: 2px; opacity: .78; font-size: 10px; }
+.auction-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.sold-btn { color: #082119; background: var(--green); }
+.skip-btn, .restart-btn { color: #dce5f2; border-color: var(--line); background: #202c40; }
+.log { margin-top: 14px; padding: 15px 18px; }
+.log-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.log-title { margin: 0; font-size: 13px; }
+#log { max-height: 118px; overflow: auto; color: var(--muted); font-size: 12px; }
+.restart-btn { width: 100%; margin-top: 14px; }
+#end { padding: clamp(18px, 4vw, 30px); }
+.result-title { margin: 0 0 18px; color: var(--gold-hi); font-size: clamp(25px, 5vw, 38px); text-align: center; letter-spacing: -.035em; }
+.result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.result-team { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #0c1423; }
+.result-team .c0 { color: var(--blue); }
+.result-team .c1 { color: var(--orange); }
+.result-team table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12px; text-align: left; }
+.result-team td { padding: 5px 3px; border-bottom: 1px solid #253149; }
+.result-team td:last-child { text-align: right; white-space: nowrap; }
+.result-summary { margin: 15px 0; color: var(--muted); font-size: 12px; }
+.play-again { width: 100%; color: #171208; background: var(--gold); }
+.footer { margin-top: 22px; color: #6f7d93; font-size: 11px; text-align: center; }
+[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  .wrap { width: min(100% - 22px, 980px); padding-top: 17px; }
+  .topline { margin-bottom: 24px; }
+  .brand { font-size: 11px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .live-pill { padding: 6px 8px; font-size: 9px; }
+  .subtitle { font-size: 14px; }
+  .setup, .auction { border-radius: 16px; }
+  .name-grid, .mode-grid { gap: 9px; }
+  .mode { min-height: 135px; padding: 13px; }
+  .team { padding: 12px; }
+  .team-stats { display: block; }
+  .team-stats span { display: block; margin-top: 4px; }
+  .auction-actions { grid-template-columns: 1.2fr .8fr; }
+  .result-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="topline">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">🏏</span><span>Cricket Auction League</span></div>
+    <div class="live-pill"><span class="live-dot"></span>Matchday edition</div>
+  </header>
+
+  <section id="setup">
+    <div class="intro">
+      <div class="eyebrow">The bidding battle starts here</div>
+      <h1>Build your <span class="accent">dream XI.</span></h1>
+      <p class="subtitle">Outbid your rival, manage your purse, and assemble a champion cricket squad. One screen. Two teams. Every bid matters.</p>
+    </div>
+    <div class="panel setup">
+      <h2 class="setup-head">Set up your auction</h2>
+      <div class="name-grid">
+        <div class="input-wrap"><label class="field-label" for="n0">Team 1 name</label><input id="n0" value="Ricky" maxlength="14" autocomplete="off"></div>
+        <div class="input-wrap"><label class="field-label" for="n1">Team 2 name</label><input id="n1" value="Friend" maxlength="14" autocomplete="off"></div>
+      </div>
+      <label class="ai-toggle"><input type="checkbox" id="ai"> <span>Play against the computer <span aria-hidden="true">🤖</span></span></label>
+      <div class="mode-grid">
+        <button class="mode mega" type="button" onclick="start(false)">
+          <span class="mode-title">Mega Auction</span><span class="mode-meta">11 players · 100 Cr purse</span><span class="mode-note">42 star players · build a full squad</span>
+        </button>
+        <button class="mode" type="button" onclick="start(true)">
+          <span class="mode-title">Mini Auction</span><span class="mode-meta">5 players · 50 Cr purse</span><span class="mode-note">16 players · quick-fire showdown</span>
+        </button>
+      </div>
+      <div class="rules"><span class="rule-chip">15 seconds per bid</span><span class="rule-chip">Max bid 30 Cr</span><span class="rule-chip">Squad strategy wins</span></div>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="game-head"><h2 class="game-heading">Auction floor</h2><div class="lot-pill" id="cnt"></div></div>
+    <div class="team-grid">
+      <div class="panel team team0" id="s0"></div>
+      <div class="panel team team1" id="s1"></div>
+    </div>
+    <section class="panel auction" aria-label="Current player auction">
+      <div class="lot-kicker">Now up for auction</div>
+      <h2 class="player-name" id="pn"></h2>
+      <div class="tags"><span class="tag" id="pr"></span><span class="tag" id="prt"></span><span class="tag" id="pb"></span></div>
+      <div class="price" id="bd" aria-live="polite"></div>
+      <div class="price-caption">Current bid</div>
+      <div class="bid-state" id="ld" aria-live="polite"></div>
+      <div class="timer-wrap">
+        <div class="timer-line"><span>Time remaining</span><span id="tm">15s</span></div>
+        <div class="timer-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="15"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+      <div class="bids"><button id="b0" class="bid-btn t0" type="button" onclick="bid(0)"></button><button id="b1" class="bid-btn t1" type="button" onclick="bid(1)"></button></div>
+      <div class="auction-actions"><button class="sold-btn" id="sold" type="button" onclick="sold()">SOLD 🔨</button><button class="skip-btn" type="button" onclick="skip()">Pass / Unsold</button></div>
+    </section>
+    <section class="panel log" aria-label="Auction activity"><div class="log-head"><h2 class="log-title">Auction activity</h2><span class="team-label">LATEST BIDS</span></div><div id="log" aria-live="polite"></div></section>
+    <button class="restart-btn" id="rst" type="button" onclick="restart()">Restart game</button>
+  </section>
+
+  <section id="end" class="panel" hidden></section>
+  <footer class="footer">A friendly fantasy auction game · No real-money bidding</footer>
+</main>
+<script>
+const P=[["Virat Kohli","BAT",95,2],["Rohit Sharma","BAT",92,2],["Shubman Gill","BAT",90,2],["Yashasvi Jaiswal","BAT",89,2],["Suryakumar Yadav","BAT",91,2],["Ruturaj Gaikwad","BAT",84,1.5],["Travis Head","BAT",90,2],["Faf du Plessis","BAT",82,1.5],["Shreyas Iyer","BAT",85,2],["Tilak Varma","BAT",80,1],["Rinku Singh","BAT",82,1],["Sai Sudharsan","BAT",80,1],["MS Dhoni","WK",88,2],["Rishabh Pant","WK",92,2],["KL Rahul","WK",88,2],["Sanju Samson","WK",87,2],["Jos Buttler","WK",90,2],["Heinrich Klaasen","WK",91,2],["Phil Salt","WK",84,1.5],["Ishan Kishan","WK",80,1],["Hardik Pandya","AR",90,2],["Ravindra Jadeja","AR",90,2],["Andre Russell","AR",88,2],["Glenn Maxwell","AR",85,2],["Ben Stokes","AR",86,2],["Sunil Narine","AR",88,2],["Axar Patel","AR",84,1.5],["Marcus Stoinis","AR",82,1.5],["Washington Sundar","AR",78,1],["Jasprit Bumrah","BOWL",97,2],["Rashid Khan","BOWL",93,2],["Mohammed Shami","BOWL",88,2],["Mohammed Siraj","BOWL",86,2],["Kuldeep Yadav","BOWL",87,2],["Yuzvendra Chahal","BOWL",85,1.5],["Pat Cummins","BOWL",90,2],["Mitchell Starc","BOWL",89,2],["Trent Boult","BOWL",88,2],["Arshdeep Singh","BOWL",86,2],["Varun Chakravarthy","BOWL",84,1.5],["Kagiso Rabada","BOWL",89,2],["Bhuvneshwar Kumar","BOWL",80,1],["Ravichandran Ashwin","BOWL",82,1.5]];
+const CAP=30;let PURSE=100,MAX=11,MINI=false,AIM=false,busy=false,tk="",dl=0,tl=-1;
+let S,names,$=id=>document.getElementById(id);
+const f=n=>(Math.round(n*100)/100)+" Cr";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function start(m){MINI=!!m;MAX=MINI?5:11;PURSE=MINI?50:100;tk="";busy=false;tl=-1;
+  AIM=$("ai").checked;names=[$("n0").value.trim()||"Player 1",$("n1").value.trim()||"Player 2"];if(AIM)names[1]="Computer 🤖";
+  let o=P.map(p=>p).sort(()=>Math.random()-.5);if(MINI)o=o.slice(0,16);
+  S={q:o,i:0,bid:0,ld:null,purse:[PURSE,PURSE],sq:[[],[]],log:[]};
+  $("setup").hidden=true;$("game").hidden=false;$("end").hidden=true;
+  $("b0").className="bid-btn t0";$("b1").className="bid-btn t1";
+  render();
+}
+function inc(b){return b<2?.2:b<5?.5:1}
+function nextBid(){return S.ld===null?S.q[S.i][3]:Math.min(CAP,Math.round((S.bid+inc(S.bid))*100)/100)}
+function can(t){
+  if(S.ld===t||(S.ld!==null&&S.bid>=CAP))return false;
+  if(S.sq[t].length>=MAX)return false;
+  const need=(MAX-S.sq[t].length-1)*0.2;
+  return nextBid()<=Math.min(CAP,S.purse[t]-need);
+}
+function addLog(m){S.log.unshift(m);$("log").innerHTML=S.log.slice(0,30).join("<br>")}
+function bid(t){
+  if(!can(t))return;
+  S.bid=nextBid();S.ld=t;dl=Date.now()+15000;render();
+}
+function sold(){if(AIM&&busy)return;
+  if(S.ld===null)return;
+  const p=S.q[S.i],t=S.ld;
+  S.purse[t]-=S.bid;S.sq[t].push({n:p[0],r:p[1],v:p[2],c:S.bid});
+  addLog("🔨 <b>"+esc(p[0])+"</b> → "+esc(names[t])+" for "+f(S.bid));
+  advance();
+}
+function skip(){if(AIM&&busy)return;
+  if(S.ld!==null&&!confirm_ok())return;
+  addLog("❌ "+esc(S.q[S.i][0])+" unsold");advance();
+}
+function confirm_ok(){return true}
+function advance(){
+  S.i++;S.bid=0;S.ld=null;
+  if(S.i>=S.q.length||(S.sq[0].length>=MAX&&S.sq[1].length>=MAX)){finish();return}
+  render();
+}
+let rt;
+function restart(){const b=$("rst");if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="Tap again to restart";rt=setTimeout(()=>{b.dataset.s="";b.textContent="Restart game"},3000);return}clearTimeout(rt);b.dataset.s="";b.textContent="Restart game";goHome()}
+setInterval(()=>{
+  if(!S||$("game").hidden)return;
+  const left=dl-Date.now();
+  $("tm").textContent=left>0?Math.ceil(left/1000)+"s":"Time up!";
+  $("timerFill").style.width=Math.max(0,Math.min(100,left/15000*100))+"%";
+  $("timerFill").parentElement.setAttribute("aria-valuenow",String(Math.max(0,Math.ceil(left/1000))));
+  $("tm").style.color=left>0&&left<5000?"var(--orange)":"";
+  if(left<=0&&!(AIM&&busy)){S.ld!==null?sold():skip()}
+},300);
+function aiVal(){
+  const p=S.q[S.i],ro=p[1],have=S.sq[1].filter(x=>x.r==ro).length;
+  const need={WK:1,BAT:MINI?1:3,BOWL:MINI?2:4,AR:MINI?1:2}[ro];
+  let v=Math.pow(Math.max(0,p[2]-72)/25,2)*CAP*(have<need?1.3:.8)*(0.85+((S.i*37)%30)/100);
+  const slots=Math.max(1,MAX-S.sq[1].length);
+  return Math.max(p[3],Math.min(v,CAP,S.purse[1]/slots*2.5));
+}
+function aiThink(){
+  if(!AIM||!S||S.ld===1||busy)return;
+  const k=S.i+":"+S.bid;if(tk===k)return;tk=k;busy=true;render();
+  setTimeout(()=>{busy=false;if(can(1)&&nextBid()<=aiVal()){S.bid=nextBid();S.ld=1;dl=Date.now()+15000}render()},900+Math.random()*900);
+}
+function goHome(){$("game").hidden=true;$("end").hidden=true;$("setup").hidden=false}
+function render(){
+  const p=S.q[S.i];
+  $("cnt").textContent="LOT "+(S.i+1)+" / "+S.q.length;
+  $("pn").textContent=p[0];$("pr").textContent=p[1];$("prt").textContent="Rating "+p[2];$("pb").textContent="Base "+f(p[3])+" · Max "+f(CAP);
+  $("bd").textContent=S.ld===null?f(p[3]):f(S.bid);
+  $("ld").textContent=S.ld===null?"No bids yet — opening at base price":"Highest bid: "+names[S.ld];
+  for(let t=0;t<2;t++){
+    const b=$("b"+t);b.disabled=!can(t)||(AIM&&(t===1||busy));
+    b.innerHTML=esc(names[t])+" bids "+(can(t)?f(nextBid()):"—")+"<small>"+(t===0?"TEAM 1":"TEAM 2")+"</small>";
+    $("s"+t).innerHTML='<div class="team-name"><span>'+esc(names[t])+'</span><span class="team-label">TEAM '+(t+1)+'</span></div><div class="team-stats"><span>Purse <b>'+f(S.purse[t])+'</b></span><span>Squad <b>'+S.sq[t].length+'/'+MAX+'</b></span></div><div class="squad">'+S.sq[t].map(x=>esc(x.n.split(" ").slice(-1)[0])).join(", ")+'</div>';
+  }
+  $("sold").disabled=S.ld===null||(AIM&&busy);if(tl!==S.i){tl=S.i;dl=Date.now()+15000}aiThink();
+}
+function score(t){
+  const s=S.sq[t];let v=s.reduce((a,x)=>a+x.v,0);
+  const c=r=>s.filter(x=>x.r==r).length;
+  const bonus=[];
+  if(c("WK")>=1){v+=20;bonus.push("Wicketkeeper")}
+  if(c("BAT")>=(MINI?1:3)){v+=20;bonus.push((MINI?1:3)+"+ batters")}
+  if(c("BOWL")>=(MINI?2:4)){v+=20;bonus.push((MINI?2:4)+"+ bowlers")}
+  if(c("AR")>=(MINI?1:2)){v+=20;bonus.push((MINI?1:2)+"+ all-rounders")}
+  if(s.length<MAX)v-=(MAX-s.length)*40;
+  v+=Math.floor(S.purse[t]/2);
+  return{v,bonus};
+}
+function finish(){
+  $("game").hidden=true;$("end").hidden=false;
+  const a=score(0),b=score(1);
+  const w=a.v==b.v?"It's a tie! 🤝":(a.v>b.v?names[0]:names[1])+" wins the "+(MINI?"Mini":"Mega")+" Auction! 🏆";
+  let h='<h2 class="result-title">'+esc(w)+'</h2><div class="result-grid">';
+  [a,b].forEach((r,t)=>{
+    h+='<div class="result-team"><b class="c'+t+'">'+esc(names[t])+'</b><br>Team score: <b>'+r.v+'</b><br><span class="team-label">BONUS: '+esc(r.bonus.join(", ")||"none")+' · LEFT: '+f(S.purse[t])+'</span><table>'+
+    S.sq[t].map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+x.r+'</td><td>'+f(x.c)+'</td></tr>').join("")+'</table></div>';
+  });
+  h+='</div><p class="result-summary">Score = player ratings + 20 for each role requirement met + half your unspent Cr. Missing squad slots cost 40 points each.</p><button class="play-again" type="button" onclick="goHome()">Play again</button>';
+  $("end").innerHTML=h;
+}
+</script>
+</body>
+</html>
